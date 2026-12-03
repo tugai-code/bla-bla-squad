@@ -5,7 +5,7 @@ description = "Private LAN voice conversations"
 authors = ["Bla-Bla Squad contributors"]
 license = "MIT"
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.94"
 default-run = "bla-bla-squad"
 
 [lib]

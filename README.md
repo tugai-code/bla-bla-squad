@@ -28,7 +28,7 @@ React, TypeScript, Vite, Zustand, shadcn/ui, Kibo UI, Lucide, Socket.IO Client, 
 
 ## Разработка
 
-Требуются Node.js 24+, Rust 1.92+ и Microsoft C++ Build Tools. Команды выполняются из корня репозитория:
+Требуются Node.js 24+, Rust 1.94+ и Microsoft C++ Build Tools. Команды выполняются из корня репозитория:
 
 ```bash
 npm install

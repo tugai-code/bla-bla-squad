@@ -24,7 +24,7 @@ jobs:
           cache: npm
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@1.92.0
+        uses: dtolnay/rust-toolchain@1.94.0
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
