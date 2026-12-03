@@ -1,0 +1,24 @@
+{
+  "name": "bla-bla-squad",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @bla-bla-squad/client",
+    "tauri:dev": "npm run tauri -w @bla-bla-squad/client -- dev",
+    "tauri:build": "npm run tauri -w @bla-bla-squad/client -- build",
+    "tauri:build:offline": "npm run tauri -w @bla-bla-squad/client -- build --config src-tauri/tauri.offline.conf.json",
+    "build": "npm run build -w @bla-bla-squad/client",
+    "lint": "npm run lint -w @bla-bla-squad/client",
+    "typecheck": "npm run typecheck -w @bla-bla-squad/client",
+    "test": "npm run test -w @bla-bla-squad/client"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
+  },
+  "license": "MIT"
+}

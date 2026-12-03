@@ -1,0 +1,44 @@
+[package]
+name = "bla-bla-squad"
+version = "0.1.0"
+description = "Private LAN voice conversations"
+authors = ["Bla-Bla Squad contributors"]
+license = "MIT"
+edition = "2024"
+rust-version = "1.92"
+default-run = "bla-bla-squad"
+
+[lib]
+name = "bla_bla_squad_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+axum = "0.8"
+if-addrs = "0.14"
+local-ip-address = "0.6"
+parking_lot = "0.12"
+rand = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+socketioxide = "0.18"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tower-http = { version = "0.6", features = ["cors"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

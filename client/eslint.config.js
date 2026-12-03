@@ -7,7 +7,7 @@ import { globalIgnores } from 'eslint/config';
 import prettierConfig from 'eslint-config-prettier';
 
 export default tseslint.config([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'src-tauri', 'public/generated']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -20,6 +20,12 @@ export default tseslint.config([
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
+    },
+  },
+  {
+    files: ['src/components/ui/**/*.tsx', 'src/components/kibo-ui/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 ]);

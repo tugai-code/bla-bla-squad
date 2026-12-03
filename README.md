@@ -1,139 +1,76 @@
-<img src=".github/header.svg" alt="Voice"/>
+# Bla-Bla Squad
 
-**A minimalistic, self-hostable WebRTC voice chat.**
+Bla-Bla Squad — независимый некоммерческий форк [makesnosense/voice](https://github.com/makesnosense/voice) для голосового общения между двумя компьютерами в локальной сети. Проект сохраняет полезные идеи WebRTC-клиента и заменяет инфраструктуру публичного сервиса на встроенный Rust-signaling.
 
-## Built with
+## Возможности
 
-**Client:** React 19, TypeScript, Vite, Zustand, Socket.IO Client  
-**Server:** Express, Socket.IO Server, Bun  
-**Infra:** Docker, nginx, coturn, Let's Encrypt
+- прямой WebRTC 1:1 без STUN/TURN, аккаунтов и облачных сервисов;
+- host/client с временным шестизначным кодом комнаты и UDP-поиском доступных комнат в LAN;
+- отдельный локальный профиль и фирменные значки `bla-bla-squad`;
+- RNNoise WASM в AudioWorklet, настоящий bypass и браузерное шумоподавление как отдельная опция;
+- адаптивный speaking/VAD, открытый микрофон, PTT и автоматическая передача по голосу;
+- глобальные mute/deafen/PTT и прозрачный click-through игровой оверлей;
+- выбор аудиоустройств, локальные настройки и диагностический ZIP без записи аудио;
+- Windows 10/11 x64, NSIS-инсталляторы с онлайн или offline-установкой WebView2.
 
-<br>
-<img src=".github/screenshot.png" alt="App screenshot" width=600px/>
+Оверлей рассчитан на обычные и borderless-окна. DLL-инъекции и гарантированная работа поверх exclusive fullscreen не поддерживаются. macOS учитывается в архитектуре, но отдельный macOS-релиз ещё не заявлен.
 
-## Download
+## Установка готового релиза
 
-[![Android](https://img.shields.io/github/v/release/makesnosense/voice?filter=mobile-v*&logo=android&label=Android&color=green)](https://github.com/makesnosense/voice/releases?q=android%20app)
+1. Получите готовый NSIS-установщик для Windows 10/11 x64. Например, файл релиза версии 0.1.0 может называться `Bla-Bla Squad_0.1.0_x64-setup.exe`.
+2. Запустите установщик и следуйте его инструкциям. Вариант с offline-установкой WebView2 не требует загружать WebView2 во время установки.
+3. При запросе Windows Firewall разрешите приложению доступ только к частным сетям.
+4. На первом компьютере создайте комнату, а на втором подключитесь к ней через поиск в LAN или по отображённым `IPv4:port` и шестизначному коду.
 
-## Self-hosting
+## Стек
 
-For a simple, dependency-free self-hosted version, see the [v1.0-selfhost](https://github.com/makesnosense/voice/releases/tag/v1.0-selfhost) release.
+React, TypeScript, Vite, Zustand, shadcn/ui, Kibo UI, Lucide, Socket.IO Client, Web Audio и `@jitsi/rnnoise-wasm`. Desktop shell, signaling, настройки, трей и окна реализованы на Rust/Tauri 2 с `socketioxide`.
 
-## Development
+## Разработка
 
-Depending on the development scope, there are four tiers of requirements:
-
-| Tier | Scope                        | Added requirement          |
-| ---- | ---------------------------- | -------------------------- |
-| 1    | Web UI, non-call features    |                            |
-| 2    | Web calls                    | Local coturn               |
-| 3    | Mobile UI, non-call features | Firebase project           |
-| 4    | Mobile calls                 | Publicly accessible coturn |
-
-Each tier is a superset of the previous.
-
-### Base setup (all tiers)
-
-1\. Install dependencies
+Требуются Node.js 24+, Rust 1.92+ и Microsoft C++ Build Tools. Команды выполняются из корня репозитория:
 
 ```bash
-cd shared && npm install
-cd server && bun install
-cd client && npm install
+npm install
+npm run tauri:dev
 ```
 
-2\. Set up SSL certs
+## Проверки
 
 ```bash
-sudo mkcert -install
-sudo ./scripts/issue-server-dev-certs.sh
+npm run lint
+npm run typecheck
+npm run test
+cargo test --manifest-path client/src-tauri/Cargo.toml
 ```
 
-3\. Set up dev database
+Сборка NSIS-инсталлятора:
 
 ```bash
-./scripts/spin-up-dev-postgres.sh
+npm run tauri:build
 ```
 
-4\. Configure environment
-
-Copy `.env.development.example` to `.env.development` and fill in the values.
-
-5\. Run server and web client
+Для offline-инсталлятора WebView2:
 
 ```bash
-cd server && bun run dev
-cd client && npm run dev
+npm run tauri:build:offline
 ```
 
-### Tier 2: Local web calls
+## Приёмка на двух ПК
 
-Local coturn instance is needed.
+Создайте комнату на первом компьютере, разрешите приложение в частной сети Windows Firewall и введите отображённый `IPv4:port` и код на втором. Проверьте двусторонний звук, RNNoise, speaking, mute/deafen, PTT, оверлей, отключение аудиоустройства и пять сетевых переподключений. Отдельный 30-минутный звонок должен пройти без нарастающей задержки, зависания AudioWorklet и застрявшего speaking.
 
-Set in `.env.development`:
+## Приватность и безопасность
 
-```
-COTURN_SECRET=any-string
-VITE_TURN_SERVER_HOST=localhost
-VITE_TURN_SERVER_PORT=3478
-```
+- Голос передаётся по WebRTC, а signaling работает в локальной сети. Аккаунты, облачные сервисы и телеметрия не используются.
+- Шрифт поставляется локально, поэтому внешние CDN для работы приложения не требуются.
+- STUN/TURN-серверы не нужны. Не пробрасывайте порт signaling или другие порты приложения в интернет; разрешайте сетевой доступ только в доверенной частной сети.
+- Диагностический ZIP не содержит записи аудио.
 
-Spin up local coturn instance:
+## Лицензия и сторонние компоненты
 
-```bash
-cd coturn
-docker build -t voice-coturn-dev .
-docker run -d \
- --name voice-coturn-dev \
- --env-file ../.env.development \
- --network host \
- --restart unless-stopped \
- voice-coturn-dev
-```
+Bla-Bla Squad — независимый некоммерческий форк [исходного проекта makesnosense/voice](https://github.com/makesnosense/voice). Исходный копирайт и уведомление об MIT-лицензии сохранены в [`LICENSE`](LICENSE). Собственный код Bla-Bla Squad и созданный владельцем логотип также распространяются по MIT.
 
-### Tier 3: Mobile
+MIT разрешает использовать, копировать и изменять код, создавать форки, а также свободно и коммерчески распространять проект при соблюдении условий лицензии. Некоммерческий статус разработки Bla-Bla Squad не ограничивает эти права.
 
-1\. Set up your own Firebase project and download `google-services.json` to `mobile/android/app/`
-
-2\. Run `sudo ./scripts/issue-mobile-dev-cert.sh`
-
-3\. Create `mobile/android/local.properties` with `sdk.dir=/path/to/Android/Sdk`
-
-```bash
-cd mobile && npm install
-npm run android
-```
-
-### Tier 4: Mobile calls
-
-Requires a publicly reachable TURN server. On a Linux VPS with a public IP:
-
-1\. Clone the repo
-
-```bash
-git clone https://github.com/makesnosense/voice.git
-cd voice
-```
-
-2\. Create `.env` in the root
-
-```bash
-COTURN_SECRET=your-secret
-VITE_TURN_SERVER_HOST=your-vps-ip-or-domain
-VITE_TURN_SERVER_PORT=3478
-```
-
-3\. Build and run coturn
-
-```bash
-cd coturn
-docker build -t voice-coturn .
-docker run -d \
-  --name voice-coturn \
-  --env-file ../.env \
-  --network host \
-  --restart unless-stopped \
-  voice-coturn
-```
-
-4\. In your local .env.development, set `COTURN_SECRET`, `VITE_TURN_SERVER_HOST`, and `VITE_TURN_SERVER_PORT` to the same values as in step 2.
+Сведения о сторонних компонентах и их лицензиях приведены в [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

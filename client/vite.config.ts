@@ -1,60 +1,41 @@
-import { defineConfig, loadEnv } from 'vite';
+import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react-swc';
-import fs from 'node:fs';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vitest/config';
 
-export default defineConfig(({ command, mode }) => {
-  const env = loadEnv(mode, '../', '');
-  const isDev = command === 'serve';
-
-  return {
-    plugins: [react()],
-    envDir: '../',
-    resolve: {
-      dedupe: ['react', 'react-dom', 'socket.io-client'],
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  clearScreen: false,
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@bla-bla-squad/shared': fileURLToPath(new URL('../shared/bla-bla-squad.ts', import.meta.url)),
     },
-
-    // production build config
-    build: {
-      outDir: 'dist',
-      assetsDir: 'assets',
-      sourcemap: false, // disable for production
-      minify: 'esbuild',
-      rollupOptions: {
-        output: {
-          manualChunks: {
-            vendor: ['react', 'react-dom'],
-            router: ['react-router'],
-            socket: ['socket.io-client'],
-            ui: ['lucide-react'],
-          },
+  },
+  envPrefix: ['VITE_', 'TAURI_'],
+  server: {
+    port: 1420,
+    strictPort: true,
+    watch: {
+      ignored: ['**/src-tauri/**', '**/public/generated/**'],
+    },
+  },
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react')) return 'react';
+          if (id.includes('node_modules/radix-ui')) return 'radix';
+          if (id.includes('node_modules/socket.io') || id.includes('node_modules/engine.io')) return 'socket';
+          if (id.includes('node_modules/@tauri-apps')) return 'tauri';
         },
       },
     },
-
-    // only apply dev server config in development
-    ...(isDev && {
-      server: {
-        port: parseInt(env.CLIENT_PORT),
-        https: {
-          key: fs.readFileSync(`${env.SSL_KEY_PATH}`),
-          cert: fs.readFileSync(`${env.SSL_CERT_PATH}`),
-        },
-        proxy: {
-          '/api': {
-            target: `https://${env.SERVER_HOST}:${env.SERVER_PORT}`,
-            secure: false,
-          },
-          '/socket.io': {
-            target: `https://${env.SERVER_HOST}:${env.SERVER_PORT}`,
-            ws: true,
-            secure: false,
-          },
-          '/version': {
-            target: `https://${env.SERVER_HOST}:${env.SERVER_PORT}`,
-            secure: false,
-          },
-        },
-      },
-    }),
-  };
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+  },
 });

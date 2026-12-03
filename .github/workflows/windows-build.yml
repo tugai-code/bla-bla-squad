@@ -1,0 +1,66 @@
+name: Windows Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify Windows release
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@1.92.0
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: client/src-tauri
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Run Node.js tests
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Rust tests
+        run: cargo test
+        working-directory: client/src-tauri
+
+      - name: Build Tauri application
+        run: npm run tauri:build
+
+      - name: Generate SHA-256 checksums
+        run: npm run release:checksums -w @bla-bla-squad/client
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bla-bla-squad-windows-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            client/src-tauri/target/release/bundle/nsis/Bla-Bla Squad_0.1.0_x64-setup.exe
+            client/src-tauri/target/release/bla-bla-squad.exe
+            client/src-tauri/target/release/SHA256SUMS.txt
+            LICENSE
+            THIRD_PARTY_NOTICES.md

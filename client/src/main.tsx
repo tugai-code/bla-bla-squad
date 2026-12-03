@@ -1,34 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router';
+import App from './App';
+import { OverlayApp } from './components/OverlayApp';
 import './index.css';
-import App from './App.tsx';
 
-const rootElement = document.getElementById('root');
+const isOverlay = new URLSearchParams(window.location.search).has('overlay');
 
-if (!rootElement) {
-  throw new Error('failed to find root element');
-}
-
-createRoot(rootElement).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>{isOverlay ? <OverlayApp /> : <App />}</StrictMode>,
 );
-
-// remove loader after react mounts
-requestAnimationFrame(() => {
-  const loader = document.getElementById('app-loader');
-  const root = document.getElementById('root');
-
-  if (loader) {
-    loader.classList.add('fade-out');
-    // remove from DOM after fade
-    setTimeout(() => loader.remove(), 200);
-  }
-  if (root) {
-    root.classList.add('loaded');
-  }
-});
