@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="client/src/assets/bla-bla-squad.svg" alt="Bla-Bla Squad" width="480">
+</p>
+
 # Bla-Bla Squad
 
 Bla-Bla Squad — независимый некоммерческий форк [makesnosense/voice](https://github.com/makesnosense/voice) для голосового общения между двумя компьютерами в локальной сети. Проект сохраняет полезные идеи WebRTC-клиента и заменяет инфраструктуру публичного сервиса на встроенный Rust-signaling.
+
+<p align="center">
+  <img src="docs/images/bla-bla-squad-room.png" alt="Главный экран Bla-Bla Squad" width="900">
+</p>
 
 ## Возможности
 
