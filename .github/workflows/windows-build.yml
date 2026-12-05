@@ -59,7 +59,7 @@ jobs:
           name: bla-bla-squad-windows-${{ github.sha }}
           if-no-files-found: error
           path: |
-            client/src-tauri/target/release/bundle/nsis/Bla-Bla Squad_0.1.0_x64-setup.exe
+            client/src-tauri/target/release/bundle/nsis/Bla-Bla Squad_0.1.1_x64-setup.exe
             client/src-tauri/target/release/bla-bla-squad.exe
             client/src-tauri/target/release/SHA256SUMS.txt
             LICENSE

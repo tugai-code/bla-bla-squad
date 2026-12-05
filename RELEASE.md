@@ -28,7 +28,7 @@ Tauri включает корневые `LICENSE` и `THIRD_PARTY_NOTICES.md` в
 
 Артефакты:
 
-- `client/src-tauri/target/release/bundle/nsis/Bla-Bla Squad_0.1.0_x64-setup.exe` — NSIS-установщик;
+- `client/src-tauri/target/release/bundle/nsis/Bla-Bla Squad_0.1.1_x64-setup.exe` — NSIS-установщик;
 - `client/src-tauri/target/release/bla-bla-squad.exe` — отдельный EXE без установки;
 - `client/src-tauri/target/release/SHA256SUMS.txt` — SHA-256 обоих EXE с путями относительно каталога `release`.
 

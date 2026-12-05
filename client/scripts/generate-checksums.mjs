@@ -10,7 +10,7 @@ const releaseDir = resolve(
 );
 const artifacts = [
   "bla-bla-squad.exe",
-  "bundle/nsis/Bla-Bla Squad_0.1.0_x64-setup.exe",
+  "bundle/nsis/Bla-Bla Squad_0.1.1_x64-setup.exe",
 ];
 
 async function artifactPath(relativePath) {

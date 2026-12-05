@@ -59,7 +59,12 @@ let audioEngine: AudioEngine | null = null;
 let remoteAudio: HTMLAudioElement | null = null;
 let remoteAudioContext: AudioContext | null = null;
 let remoteGain: GainNode | null = null;
+let remoteWebAudio = false;
 let joinRequest: JoinRoomRequest | null = null;
+
+type AudioContextWithSink = AudioContext & {
+  setSinkId: (sinkId: string) => Promise<void>;
+};
 let session = 0;
 let leaving = false;
 let lastPublishedVoice = '';
@@ -374,7 +379,7 @@ function applyTransmission(
   });
   const speaking = open && state.voiceDetected;
   webRTC?.setMicrophoneEnabled(open);
-  if (remoteAudio) remoteAudio.muted = state.deafened;
+  applyRemoteVolume();
   if (speaking !== state.speaking) set({ speaking });
   const voice = { muted: state.muted, deafened: state.deafened, speaking };
   const serialized = JSON.stringify(voice);
@@ -394,22 +399,15 @@ function attachRemoteAudio(
   const audio = new Audio();
   const context = new AudioContext();
   const source = context.createMediaStreamSource(stream);
-  const destination = context.createMediaStreamDestination();
   remoteAudio = audio;
   remoteAudioContext = context;
   remoteGain = context.createGain();
+  remoteWebAudio = typeof (context as Partial<AudioContextWithSink>).setSinkId === 'function';
   source.connect(remoteGain);
-  remoteGain.connect(destination);
-  audio.srcObject = destination.stream;
+  remoteGain.connect(context.destination);
+  audio.srcObject = stream;
   audio.autoplay = true;
-  audio.volume = 1;
-  audio.muted = useCallStore.getState().deafened;
-  applyRemoteVolume();
-  if (useSettingsStore.getState().settings.audio.outputId !== 'default' && 'setSinkId' in audio) {
-    void audio.setSinkId(useSettingsStore.getState().settings.audio.outputId).catch(() => {
-      set({ audioWarning: 'Не удалось выбрать устройство вывода' });
-    });
-  }
+  applyRemoteAudioSettings();
   const play = () => audio.play().catch(() => {
     set({ audioWarning: 'Нажмите в окне, чтобы разрешить воспроизведение' });
   });
@@ -430,6 +428,7 @@ function detachRemoteAudio() {
     void remoteAudioContext.close();
   }
   remoteAudioContext = null;
+  remoteWebAudio = false;
 }
 
 export function applyTransmissionSettings() {
@@ -460,20 +459,25 @@ export function applyLiveProfileSettings() {
 }
 
 function applyRemoteVolume() {
-  if (!remoteGain || !remoteAudioContext) return;
+  if (!remoteAudio || !remoteGain || !remoteAudioContext) return;
   const { audio } = useSettingsStore.getState().settings;
-  const volume = audio.outputVolume * useCallStore.getState().remoteVolume;
-  remoteGain.gain.setTargetAtTime(volume, remoteAudioContext.currentTime, 0.02);
+  const state = useCallStore.getState();
+  const volume = state.deafened ? 0 : audio.outputVolume * state.remoteVolume;
+  remoteAudio.volume = remoteWebAudio ? 0 : Math.min(1, volume);
+  remoteGain.gain.setTargetAtTime(remoteWebAudio ? volume : 0, remoteAudioContext.currentTime, 0.02);
 }
 
 export function applyRemoteAudioSettings() {
   applyRemoteVolume();
   if (!remoteAudio) return;
   const { audio } = useSettingsStore.getState().settings;
-  remoteAudio.volume = 1;
-  remoteAudio.muted = useCallStore.getState().deafened;
-  if ('setSinkId' in remoteAudio) {
-    void remoteAudio.setSinkId(audio.outputId === 'default' ? '' : audio.outputId).catch(() => {
+  const sinkId = audio.outputId === 'default' ? '' : audio.outputId;
+  if (remoteWebAudio && remoteAudioContext) {
+    void (remoteAudioContext as AudioContextWithSink).setSinkId(sinkId).catch(() => {
+      useCallStore.setState({ audioWarning: 'Не удалось выбрать устройство вывода' });
+    });
+  } else if ('setSinkId' in remoteAudio) {
+    void remoteAudio.setSinkId(sinkId).catch(() => {
       useCallStore.setState({ audioWarning: 'Не удалось выбрать устройство вывода' });
     });
   }

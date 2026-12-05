@@ -29,7 +29,7 @@ export function subscribeDiagnostics(listener: (entries: DiagnosticEntry[]) => v
 export function createDiagnosticsReport(settings: unknown, connection: unknown) {
   return JSON.stringify({
     generatedAt: new Date().toISOString(),
-    app: { name: 'Bla-Bla Squad', version: '0.1.0' },
+    app: { name: 'Bla-Bla Squad', version: '0.1.1' },
     platform: { userAgent: navigator.userAgent, language: navigator.language },
     settings,
     connection,

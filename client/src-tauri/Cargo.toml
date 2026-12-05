@@ -1,6 +1,6 @@
 [package]
 name = "bla-bla-squad"
-version = "0.1.0"
+version = "0.1.1"
 description = "Private LAN voice conversations"
 authors = ["Bla-Bla Squad contributors"]
 license = "MIT"
